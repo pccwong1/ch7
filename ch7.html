@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>會計原則偵探挑戰</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        #game-container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 650px;
+            padding: 30px;
+            text-align: center;
+        }
+        h1 {
+            color: #0056b3;
+            margin-bottom: 10px;
+        }
+        p#intro {
+            font-size: 1.1em;
+            color: #555;
+            margin-bottom: 25px;
+        }
+        #scenario-container {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: left;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+        #options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        .option-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            text-align: left;
+        }
+        .option-btn:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+        }
+        #feedback-container {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            display: none; /* Hidden by default */
+        }
+        .correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        #score-container {
+            margin-top: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #495057;
+        }
+        #final-screen {
+            display: none; /* Hidden by default */
+        }
+        #restart-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+        #restart-btn:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <h1>會計原則偵探挑戰</h1>
+        <p id="intro">你是一位精明的會計偵探，請根據以下案件，找出違反了哪項會計原則。</p>
+
+        <div id="game-area">
+            <div id="scenario-container"></div>
+            <div id="options-container"></div>
+            <div id="feedback-container"></div>
+            <div id="score-container"></div>
+        </div>
+
+        <div id="final-screen">
+            <h2>遊戲結束！</h2>
+            <p id="final-score"></p>
+            <p id="final-message"></p>
+            <button id="restart-btn">重新挑戰</button>
+        </div>
+    </div>
+
+    <script>
+        const principles = [
+            "企業個體概念 (Business Entity Concept)",
+            "歷史成本原則 (Historical Cost Principle)",
+            "繼續經營概念 (Going Concern Concept)",
+            "一貫原則 (Consistency Principle)",
+            "應計概念 (Accrual Concept)"
+        ];
+
+        const questions = [
+            {
+                scenario: "案件一：公司東主馬先生從公司的銀行帳戶提取了 $15,000，為自己購買了一枚名貴手錶。會計人員將這筆支出記錄為公司的「雜費」。\n\n- 請問：這種做法最主要違反了哪一項會計原則？",
+                correct_answer_index: 0,
+                explanation: "【企業個體概念】強調，企業是一個獨立於其東主的個體。東主的私人開支不應記錄為企業的費用。這筆款項應被視為東主的「提用」(Drawings)。"
+            },
+            {
+                scenario: "案件二：A公司在2020年以 $500,000 購入一項物業。到了2023年底，該物業的市值已升至 $800,000。公司東主決定在財務狀況表上，將該物業的價值更新為 $800,000。\n\n- 請問：這個資產估值的方法違反了哪一項主要原則？",
+                correct_answer_index: 1,
+                explanation: "【歷史成本原則】規定，資產應按其原始購買成本入帳，而無須理會其後的市值變化。因此，即使物業市價上升，在帳冊上仍應以其歷史成本為基礎來記錄。"
+            },
+            {
+                scenario: "案件三：B公司因財務問題，法院已發出清盤令，公司將在短期內結束營業。然而，在編制最終的財務報表時，會計師仍然按照資產的原始購入價來呈報其價值。\n\n- 請問：在這種情況下，繼續使用原始購入價違反了哪一項會計假設？",
+                correct_answer_index: 2,
+                explanation: "【繼續經營概念】假設企業會在可見的將來持續經營。當企業即將清盤時，這個假設便不再成立。在這種情況下，資產應改用「清盤價值」或「變現淨值」來計價。"
+            },
+            {
+                scenario: "案件四：C公司過去五年一直使用「先進先出法」來計算存貨成本。今年，為了讓盈利數字更好看，管理層決定改用另一種會計方法，導致呈報的利潤大幅上升。\n\n- 請問：這種隨意更改會計方法的做法，違反了哪一項原則？",
+                correct_answer_index: 3,
+                explanation: "【一貫原則】要求企業在處理類似項目時，應持續採用相同的會計政策或方法。除非更改是為了更準確地反映企業的實際情況，否則不應隨意更改，尤其不能為了操縱利潤。"
+            },
+            {
+                scenario: "案件五：D公司在2023年12月為客戶提供了一項顧問服務，並發出了 $30,000 的帳單。客戶在2024年1月才支付款項。公司會計師決定在收到現金後，才將這筆收益記錄在2024年的帳目中。\n\n- 請問：這種會計處理方式違反了哪一項原則？",
+                correct_answer_index: 4,
+                explanation: "【應計概念】指出，收益應在「賺取」時（即服務提供完成時）確認，而非在「收到現金」時確認。因此，這筆 $30,000 的收益應記錄在2023年度的損益表內。"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let shuffledQuestions = [];
+
+        const scenarioEl = document.getElementById('scenario-container');
+        const optionsEl = document.getElementById('options-container');
+        const feedbackEl = document.getElementById('feedback-container');
+        const scoreEl = document.getElementById('score-container');
+        const gameAreaEl = document.getElementById('game-area');
+        const finalScreenEl = document.getElementById('final-screen');
+        const finalScoreEl = document.getElementById('final-score');
+        const finalMessageEl = document.getElementById('final-message');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function startGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            shuffledQuestions = [...questions].sort(() => Math.random() - 0.5);
+            gameAreaEl.style.display = 'block';
+            finalScreenEl.style.display = 'none';
+            feedbackEl.style.display = 'none';
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            const question = shuffledQuestions[currentQuestionIndex];
+            scenarioEl.innerText = question.scenario;
+            optionsEl.innerHTML = '';
+            
+            principles.forEach((principle, index) => {
+                const button = document.createElement('button');
+                button.innerText = `${index + 1}. ${principle}`;
+                button.classList.add('option-btn');
+                button.addEventListener('click', () => checkAnswer(index, question.correct_answer_index, question.explanation));
+                optionsEl.appendChild(button);
+            });
+
+            scoreEl.innerText = `分數: ${score} / ${questions.length}`;
+        }
+
+        function checkAnswer(selectedIndex, correctIndex, explanation) {
+            feedbackEl.style.display = 'block';
+            if (selectedIndex === correctIndex) {
+                feedbackEl.innerHTML = `✅ 答對了！<br><br>${explanation}`;
+                feedbackEl.className = 'correct';
+                score++;
+            } else {
+                const correctAnswer = principles[correctIndex];
+                feedbackEl.innerHTML = `❌ 答錯了。正確答案是：【${correctAnswer}】<br><br><b>解釋：</b>${explanation}`;
+                feedbackEl.className = 'incorrect';
+            }
+            
+            // Disable all buttons after an answer is chosen
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.disabled = true;
+                btn.style.cursor = 'not-allowed';
+                btn.style.opacity = '0.7';
+            });
+            
+            scoreEl.innerText = `分數: ${score} / ${questions.length}`;
+
+            // Automatically move to the next question or end the game after a delay
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    feedbackEl.style.display = 'none';
+                    displayQuestion();
+                } else {
+                    endGame();
+                }
+            }, 4000); // Wait 4 seconds to allow reading the explanation
+        }
+        
+        function endGame() {
+            gameAreaEl.style.display = 'none';
+            finalScreenEl.style.display = 'block';
+            
+            finalScoreEl.innerText = `你的最終得分: ${score} / ${questions.length}`;
+
+            if (score === questions.length) {
+                finalMessageEl.innerText = "🎉 恭喜你，所有案件都偵破了！你真是一位出色的會計偵探！";
+            } else if (score >= questions.length / 2) {
+                finalMessageEl.innerText = "👍 做得不錯！你對大部分會計原則都有很好的理解。";
+            } else {
+                finalMessageEl.innerText = "🤔 加油！再多練習幾次，你一定能掌握所有原則的！";
+            }
+        }
+        
+        restartBtn.addEventListener('click', startGame);
+
+        // Start the game when the page loads
+        startGame();
+    </script>
+</body>
+</html>
