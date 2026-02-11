@@ -35,6 +35,12 @@
             color: #555;
             margin-bottom: 25px;
         }
+        #question-counter {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #6c757d;
+            margin-bottom: 15px;
+        }
         #scenario-container {
             background-color: #f8f9fa;
             border: 1px solid #dee2e6;
@@ -115,6 +121,7 @@
         <p id="intro">你是一位精明的會計偵探，請根據以下案件，找出違反了哪項會計原則。</p>
 
         <div id="game-area">
+            <div id="question-counter"></div>
             <div id="scenario-container"></div>
             <div id="options-container"></div>
             <div id="feedback-container"></div>
@@ -138,38 +145,66 @@
             "應計概念 (Accrual Concept)"
         ];
 
+        // --- Question bank with generic "案件：" title ---
         const questions = [
             {
-                scenario: "案件一：公司東主馬先生從公司的銀行帳戶提取了 $15,000，為自己購買了一枚名貴手錶。會計人員將這筆支出記錄為公司的「雜費」。\n\n- 請問：這種做法最主要違反了哪一項會計原則？",
+                scenario: "案件：公司東主馬先生從公司的銀行帳戶提取了 $15,000，為自己購買了一枚名貴手錶。會計人員將這筆支出記錄為公司的「雜費」。\n\n- 請問：這種做法最主要違反了哪一項會計原則？",
                 correct_answer_index: 0,
                 explanation: "【企業個體概念】強調，企業是一個獨立於其東主的個體。東主的私人開支不應記錄為企業的費用。這筆款項應被視為東主的「提用」(Drawings)。"
             },
             {
-                scenario: "案件二：A公司在2020年以 $500,000 購入一項物業。到了2023年底，該物業的市值已升至 $800,000。公司東主決定在財務狀況表上，將該物業的價值更新為 $800,000。\n\n- 請問：這個資產估值的方法違反了哪一項主要原則？",
+                scenario: "案件：公司總經理使用公司的信用卡支付了她全家的旅行費用，並指示會計部將其列為「業務招待費」。\n\n- 請問：這項指示違反了哪個核心概念？",
+                correct_answer_index: 0,
+                explanation: "【企業個體概念】要求公司的帳目必須與其擁有人或管理層的個人財務完全分開。家庭旅行是私人性質的開支，不能當作公司費用。"
+            },
+            {
+                scenario: "案件：A公司在2020年以 $500,000 購入一項物業。到了2023年底，該物業的市值已升至 $800,000。公司東主決定在財務狀況表上，將該物業的價值更新為 $800,000。\n\n- 請問：這個資產估值的方法違反了哪一項主要原則？",
                 correct_answer_index: 1,
                 explanation: "【歷史成本原則】規定，資產應按其原始購買成本入帳，而無須理會其後的市值變化。因此，即使物業市價上升，在帳冊上仍應以其歷史成本為基礎來記錄。"
             },
             {
-                scenario: "案件三：B公司因財務問題，法院已發出清盤令，公司將在短期內結束營業。然而，在編制最終的財務報表時，會計師仍然按照資產的原始購入價來呈報其價值。\n\n- 請問：在這種情況下，繼續使用原始購入價違反了哪一項會計假設？",
+                scenario: "案件：公司在十年前以 $10,000 購置了一塊地皮。如今，因為地區發展，地皮的估值已高達 $1,000,000。公司的財務報表仍然將這塊地皮以 $10,000 列帳。\n\n- 請問：這種做法遵循了哪一項會計原則？",
+                correct_answer_index: 1,
+                explanation: "這是【歷史成本原則】的正確應用。該原則要求非流動資產按其購入時的成本價入帳，後續的市價波動通常不予理會，以確保帳目客觀可靠。"
+            },
+            {
+                scenario: "案件：B公司因財務問題，法院已發出清盤令，公司將在短期內結束營業。然而，在編制最終的財務報表時，會計師仍然按照資產的原始購入價來呈報其價值。\n\n- 請問：在這種情況下，繼續使用原始購入價違反了哪一項會計假設？",
                 correct_answer_index: 2,
                 explanation: "【繼續經營概念】假設企業會在可見的將來持續經營。當企業即將清盤時，這個假設便不再成立。在這種情況下，資產應改用「清盤價值」或「變現淨值」來計價。"
             },
             {
-                scenario: "案件四：C公司過去五年一直使用「先進先出法」來計算存貨成本。今年，為了讓盈利數字更好看，管理層決定改用另一種會計方法，導致呈報的利潤大幅上升。\n\n- 請問：這種隨意更改會計方法的做法，違反了哪一項原則？",
+                scenario: "案件：某公司唯一的產品是一種即將被新技術淘汰的過時電子產品。銷售額在過去一年暴跌95%，但公司在編制報表時，仍假設未來會持續經營並為機器進行長達10年的折舊。\n\n- 請問：這種對未來的假設可能違反了哪項概念？",
+                correct_answer_index: 2,
+                explanation: "【繼續經營概念】。當有重大跡象（如銷售額暴跌、產品被淘汰）顯示公司可能無法在可見將來持續經營時，繼續採用常規的會計方法（如長期折舊）可能不再恰當。"
+            },
+            {
+                scenario: "案件：C公司過去五年一直使用「先進先出法」來計算存貨成本。今年，為了讓盈利數字更好看，管理層決定改用另一種會計方法，導致呈報的利潤大幅上升。\n\n- 請問：這種隨意更改會計方法的做法，違反了哪一項原則？",
                 correct_answer_index: 3,
                 explanation: "【一貫原則】要求企業在處理類似項目時，應持續採用相同的會計政策或方法。除非更改是為了更準確地反映企業的實際情況，否則不應隨意更改，尤其不能為了操縱利潤。"
             },
             {
-                scenario: "案件五：D公司在2023年12月為客戶提供了一項顧問服務，並發出了 $30,000 的帳單。客戶在2024年1月才支付款項。公司會計師決定在收到現金後，才將這筆收益記錄在2024年的帳目中。\n\n- 請問：這種會計處理方式違反了哪一項原則？",
+                scenario: "案件：公司決定將計算壞帳的方法由「銷售百分比法」改為「帳齡分析法」，因為管理層相信後者更能準確反映應收帳款的實際可收回金額。公司在報表中詳細披露了此項變更及其影響。\n\n- 請問：這項變更是否違反了「一貫原則」？",
+                correct_answer_index: 3,
+                explanation: "這不算違反【一貫原則】。一貫性原則並非指永不改變，而是指不能隨意更改。如果新方法能提供更公允、更相關的資訊，並且公司對此作出充分披露，這種變更是可以接受的。"
+            },
+            {
+                scenario: "案件：D公司在2023年12月為客戶提供了一項顧問服務，並發出了 $30,000 的帳單。客戶在2024年1月才支付款項。公司會計師決定在收到現金後，才將這筆收益記錄在2024年的帳目中。\n\n- 請問：這種會計處理方式違反了哪一項原則？",
                 correct_answer_index: 4,
                 explanation: "【應計概念】指出，收益應在「賺取」時（即服務提供完成時）確認，而非在「收到現金」時確認。因此，這筆 $30,000 的收益應記錄在2023年度的損益表內。"
+            },
+            {
+                scenario: "案件：在12月份，公司預付了下一年度全年的辦公室租金共 $120,000。會計師在12月的損益表中，將整筆 $120,000 列為當月的支出。\n\n- 請問：這種做法違反了哪一項原則？",
+                correct_answer_index: 4,
+                explanation: "【應計概念】(及其相關的配比原則)。費用應在其產生經濟效益的期間內確認。這筆租金應被視為「預付費用」(Prepaid Expense)，然後在下一年按月攤分，每月確認 $10,000 的租金費用，而不是一次性在支付時全數扣除。"
             }
         ];
 
+        const NUM_QUESTIONS_PER_GAME = 5;
         let currentQuestionIndex = 0;
         let score = 0;
         let shuffledQuestions = [];
 
+        const questionCounterEl = document.getElementById('question-counter');
         const scenarioEl = document.getElementById('scenario-container');
         const optionsEl = document.getElementById('options-container');
         const feedbackEl = document.getElementById('feedback-container');
@@ -183,7 +218,8 @@
         function startGame() {
             currentQuestionIndex = 0;
             score = 0;
-            shuffledQuestions = [...questions].sort(() => Math.random() - 0.5);
+            shuffledQuestions = [...questions].sort(() => Math.random() - 0.5).slice(0, NUM_QUESTIONS_PER_GAME);
+            
             gameAreaEl.style.display = 'block';
             finalScreenEl.style.display = 'none';
             feedbackEl.style.display = 'none';
@@ -192,18 +228,23 @@
 
         function displayQuestion() {
             const question = shuffledQuestions[currentQuestionIndex];
+            questionCounterEl.innerText = `問題 ${currentQuestionIndex + 1} / ${NUM_QUESTIONS_PER_GAME}`;
             scenarioEl.innerText = question.scenario;
             optionsEl.innerHTML = '';
             
-            principles.forEach((principle, index) => {
+            // --- NEW LOGIC TO SHUFFLE OPTIONS ---
+            const optionsToShuffle = principles.map((text, index) => ({ text, originalIndex: index }));
+            optionsToShuffle.sort(() => Math.random() - 0.5); // Shuffle the options array
+
+            optionsToShuffle.forEach((option, displayIndex) => {
                 const button = document.createElement('button');
-                button.innerText = `${index + 1}. ${principle}`;
+                button.innerText = `${displayIndex + 1}. ${option.text}`;
                 button.classList.add('option-btn');
-                button.addEventListener('click', () => checkAnswer(index, question.correct_answer_index, question.explanation));
+                button.addEventListener('click', () => checkAnswer(option.originalIndex, question.correct_answer_index, question.explanation));
                 optionsEl.appendChild(button);
             });
 
-            scoreEl.innerText = `分數: ${score} / ${questions.length}`;
+            scoreEl.innerText = `分數: ${score} / ${NUM_QUESTIONS_PER_GAME}`;
         }
 
         function checkAnswer(selectedIndex, correctIndex, explanation) {
@@ -213,41 +254,39 @@
                 feedbackEl.className = 'correct';
                 score++;
             } else {
-                const correctAnswer = principles[correctIndex];
-                feedbackEl.innerHTML = `❌ 答錯了。正確答案是：【${correctAnswer}】<br><br><b>解釋：</b>${explanation}`;
+                const correctAnswerText = principles[correctIndex];
+                feedbackEl.innerHTML = `❌ 答錯了。正確答案是：【${correctAnswerText}】<br><br><b>解釋：</b>${explanation}`;
                 feedbackEl.className = 'incorrect';
             }
             
-            // Disable all buttons after an answer is chosen
             document.querySelectorAll('.option-btn').forEach(btn => {
                 btn.disabled = true;
                 btn.style.cursor = 'not-allowed';
                 btn.style.opacity = '0.7';
             });
             
-            scoreEl.innerText = `分數: ${score} / ${questions.length}`;
+            scoreEl.innerText = `分數: ${score} / ${NUM_QUESTIONS_PER_GAME}`;
 
-            // Automatically move to the next question or end the game after a delay
             setTimeout(() => {
                 currentQuestionIndex++;
-                if (currentQuestionIndex < questions.length) {
+                if (currentQuestionIndex < NUM_QUESTIONS_PER_GAME) {
                     feedbackEl.style.display = 'none';
                     displayQuestion();
                 } else {
                     endGame();
                 }
-            }, 4000); // Wait 4 seconds to allow reading the explanation
+            }, 4000); 
         }
         
         function endGame() {
             gameAreaEl.style.display = 'none';
             finalScreenEl.style.display = 'block';
             
-            finalScoreEl.innerText = `你的最終得分: ${score} / ${questions.length}`;
+            finalScoreEl.innerText = `你的最終得分: ${score} / ${NUM_QUESTIONS_PER_GAME}`;
 
-            if (score === questions.length) {
+            if (score === NUM_QUESTIONS_PER_GAME) {
                 finalMessageEl.innerText = "🎉 恭喜你，所有案件都偵破了！你真是一位出色的會計偵探！";
-            } else if (score >= questions.length / 2) {
+            } else if (score >= NUM_QUESTIONS_PER_GAME / 2) {
                 finalMessageEl.innerText = "👍 做得不錯！你對大部分會計原則都有很好的理解。";
             } else {
                 finalMessageEl.innerText = "🤔 加油！再多練習幾次，你一定能掌握所有原則的！";
@@ -256,7 +295,6 @@
         
         restartBtn.addEventListener('click', startGame);
 
-        // Start the game when the page loads
         startGame();
     </script>
 </body>
